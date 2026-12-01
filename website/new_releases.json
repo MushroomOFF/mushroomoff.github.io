@@ -111795,13 +111795,13 @@
         "genre_category": "M",
         "artist": "Northlane",
         "album": "Anemoia",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6796652471,
         "album_link": "https://music.apple.com/us/album/anemoia/6796652471",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/65/4e/af/654eaf41-7681-f03a-0748-9e6868d4348b/cover.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1922
     },
     {
         "row_id": 7993,
