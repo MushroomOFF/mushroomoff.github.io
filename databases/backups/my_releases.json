@@ -720596,19 +720596,19 @@
     {
         "row_id": 40035,
         "update_date": "2026-05-15",
-        "rate_tag": "x",
+        "rate_tag": "d",
         "main_artist": "Repentance",
         "artist": "Repentance",
         "album": "Retaliate",
         "tracks": 10,
-        "release_date": "2026-07-17",
+        "release_date": "2026-11-27",
         "release_year": 2026,
         "main_artist_id": 1584778122,
         "artist_id": 1584778122,
         "album_id": 1895878446,
         "country": "USA",
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e5/9e/3a/e59e3aa0-e5d4-1522-39a9-eefbad1c71e6/4070335082251.jpg/10000x10000-999.jpg",
-        "cover_download_date": "2026-05-15 11:54:55",
+        "cover_download_date": "2026-12-03 14:28:02",
         "update_reason": "New release"
     },
     {
