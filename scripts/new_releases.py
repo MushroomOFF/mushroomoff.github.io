@@ -568,19 +568,19 @@ def coming_soon(category_link):
                                                'is_new_on_this_week'])
     
     # ================== ЗАГРУЗКА СТРАНИЦЫ ==================
-    if ENV == 'Local':
-        # Открываем именно в Safari
+    # Первичный запрос — всегда без открытия браузера
+    request = session.get(category_link)
+    request.encoding = 'UTF-8'
+    response = request.text
+    initial_count = response.count('<li class="grid-item ')
+
+    if ENV == 'Local' and initial_count >= 99:
+        # 99+ релизов — страница, вероятно, загружена не полностью, нужна прокрутка
+        print(f"\n🔍 Первичная загрузка: {initial_count} релизов — открываю Safari для прокрутки")
         subprocess.run(['open', '-a', 'Safari', category_link])
-
         input("\n📜 Прокрутите страницу в Safari до самого низа.\n"
-              "Дождитесь загрузки всех карточек, затем нажмите Enter здесь...\n")
-
+              "   Дождитесь загрузки всех карточек, затем нажмите Enter здесь...\n")
         response = get_safari_page_html()
-    else:
-        # GitHub Actions: обычный запрос
-        request = session.get(category_link)
-        request.encoding = 'UTF-8'
-        response = request.text
     # =======================================================
 
     li_list = response.split('<li class="grid-item ')
