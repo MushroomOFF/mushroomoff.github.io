@@ -113,18 +113,37 @@ def mdv2(text):
     return final_text
 
 
+def download_image(image):
+    """
+    Скачивает изображение для отправки файлом (multipart).
+    Для обложек Apple (mzstatic) приводит URL к JPEG 1000x1000,
+    чтобы не отправлять webp, который Telegram может не принять как фото.
+    Возвращает кортеж для files={'photo': ...} или None.
+    """
+    if not image or not str(image).startswith('http'):
+        return None
+    url = image
+    if 'mzstatic.com' in url:
+        url = url.rsplit('/', 1)[0] + '/1000x1000bb.jpg'
+    try:
+        r = requests.get(url, timeout=(10, 60), headers={'User-Agent': 'Mozilla/5.0'})
+        content_type = r.headers.get('Content-Type', '')
+        if r.ok and content_type.startswith('image/') and r.content:
+            return ('cover.jpg', r.content, content_type)
+        print(f"⚠️ Не удалось скачать изображение ({r.status_code}, {content_type}): {url}")
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Ошибка сети при скачивании изображения: {e}")
+    return None
+
+
 def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay=2):
     """
     Отправка сообщения в Telegram с обработкой ошибок и повторными попытками.
-
-    Параметры:
-        max_attempts - максимальное количество попыток отправки
-        retry_delay  - базовая задержка перед повтором в секундах
+    Фото сначала отправляется по URL; если Telegram не может забрать URL
+    (wrong type of the web page content / failed to get HTTP URL content),
+    изображение скачивается и отправляется файлом.
     """
-
-    # Экранируем текст перед отправкой
     escaped_text = mdv2(text)
-
     if image:
         send_method = 'sendPhoto'
         data_arguments = {
@@ -140,13 +159,10 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
             "chat_id": chat_id,
             "parse_mode": 'MarkdownV2'
         }
-
     if topic:
         data_arguments.update({"message_thread_id": THREAD_ID_DICT[topic]})
-
     url = f"https://api.telegram.org/bot{token}/{send_method}"
 
-    # Ошибки, которые считаем временными сетевыми и можем повторять
     retryable_exceptions = (
         requests.exceptions.ConnectionError,
         requests.exceptions.Timeout,
@@ -155,61 +171,65 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
 
     for attempt in range(1, max_attempts + 1):
         try:
-            response = requests.post(
-                url,
-                data=data_arguments,
-                timeout=(20, 80)
-            )
-
+            response = requests.post(url, data=data_arguments, timeout=(10, 60))
             json_response = json.loads(response.text)
-
-            # Если всё успешно — возвращаем ID сообщения
             return json_response['result']['message_id']
 
         except retryable_exceptions as e:
             if attempt < max_attempts:
-                # Пауза с увеличением времени: 2, 4, 8, 16 секунд и т.д.
                 delay = min(retry_delay * (2 ** (attempt - 1)), 30)
-
                 print(f"⚠️ Сетевая ошибка (попытка {attempt}/{max_attempts}): {e}")
                 print(f"⏳ Повтор через {delay} сек...")
-
                 time.sleep(delay)
                 continue
-
             print(f"❌ Ошибка сети после {max_attempts} попыток: {e}")
 
         except KeyError:
-            # Telegram вернул ответ, но без ключа 'result'.
-            # Обычно это ошибка формата, токена, чата, прав или Markdown.
+            # Telegram вернул ответ без ключа 'result'
             print(f"🔍 Telegram API error response: {response.text}")
+            description = json_response.get('description', '') if isinstance(json_response, dict) else ''
+            # Если Telegram не смог забрать фото по URL — скачиваем и отправляем файлом
+            if send_method == 'sendPhoto' and (
+                'wrong type of the web page content' in description or
+                'failed to get HTTP URL content' in description
+            ):
+                photo_file = download_image(image)
+                if photo_file:
+                    print("⚠️ Telegram не принял фото по URL — отправляю скачанный файл")
+                    data_arguments.pop('photo', None)
+                    try:
+                        response = requests.post(
+                            url,
+                            data=data_arguments,
+                            files={'photo': photo_file},
+                            timeout=(10, 60)
+                        )
+                        json_response = json.loads(response.text)
+                        return json_response['result']['message_id']
+                    except requests.exceptions.RequestException as e:
+                        print(f"⚠️ Не удалось отправить файл: {e}")
+                    except (KeyError, TypeError, json.JSONDecodeError):
+                        print(f"🔍 Ответ на отправку файлом: {response.text}")
             print("❌ Ошибка отправки сообщения")
             break
 
         except TypeError:
-            # На случай, если ответ пришёл в неожиданном формате
             print(f"🔍 Telegram API unexpected response: {response.text}")
             print("❌ Ошибка отправки сообщения (некорректный формат ответа)")
             break
 
         except requests.exceptions.RequestException as e:
-            # Дополнительная страховка: если ConnectionResetError пришёл
-            # в виде другой обёртки или текста ошибки
             error_text = f"{e!r} {e}"
-
             if attempt < max_attempts and (
                 'ConnectionResetError' in error_text or
                 'Connection reset by peer' in error_text or
                 'Connection aborted' in error_text
             ):
                 delay = min(retry_delay * (2 ** (attempt - 1)), 30)
-
                 print(f"⚠️ Сетевая ошибка (попытка {attempt}/{max_attempts}): {e}")
                 print(f"⏳ Повтор через {delay} сек...")
-
                 time.sleep(delay)
                 continue
-
             print(f"❌ Ошибка сети при отправке: {e}")
             break
 
@@ -221,20 +241,15 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
     print(f"📄 Отправляемый текст: {escaped_text}")
     print('')
 
-    # Попытка отправить уведомление об ошибке
+    # Уведомление об ошибке
     try:
         logger_chat_id = os.environ.get('tg_logger_id')
         error_msg = "Ошибка: сообщение отправить не удалось!"
         error_url = f"https://api.telegram.org/bot{token}/sendMessage"
-
-        # Отправляем как plain text, чтобы избежать циклических ошибок парсинга
         error_data = {"chat_id": logger_chat_id, "text": error_msg}
-
         requests.post(error_url, data=error_data, timeout=10)
-
     except Exception:
         print("⚠️ Не удалось отправить уведомление об ошибке")
-
     return None
 
 
