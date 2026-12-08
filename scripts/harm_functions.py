@@ -158,7 +158,7 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
             response = requests.post(
                 url,
                 data=data_arguments,
-                timeout=(10, 60)
+                timeout=(20, 80)
             )
 
             json_response = json.loads(response.text)
