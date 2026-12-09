@@ -112537,7 +112537,7 @@
         "genre_category": "M",
         "artist": "HAGANE",
         "album": "Through the Night",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6833338999,
         "album_link": "https://music.apple.com/us/album/through-the-night/6833338999",
         "album_link_ym": null,
@@ -112551,13 +112551,13 @@
         "genre_category": "M",
         "artist": "I Prevail",
         "album": "Violent Nature (Deluxe)",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6837527473,
         "album_link": "https://music.apple.com/us/album/violent-nature-deluxe/6837527473",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a0/8e/23/a08e231c-2292-1843-936a-35039efc0a59/26CRGIM58113.rgb.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1956
     },
     {
         "row_id": 8047,
@@ -112565,7 +112565,7 @@
         "genre_category": "M",
         "artist": "Harakiri for the Sky",
         "album": "Reliving the Trauma - Live at Theater Akzent Vienna",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6824973918,
         "album_link": "https://music.apple.com/us/album/reliving-the-trauma-live-at-theater-akzent-vienna/6824973918",
         "album_link_ym": "https://music.yandex.ru/album/44527212",
@@ -112579,13 +112579,13 @@
         "genre_category": "M",
         "artist": "Catalyst Crime",
         "album": "Acquired Immunity",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6819602045,
         "album_link": "https://music.apple.com/us/album/acquired-immunity/6819602045",
         "album_link_ym": "https://music.yandex.ru/album/44335342",
         "album_link_zv": "https://zvuk.com/release/53309909",
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ca/d4/27/cad42738-826c-06ff-8b06-e27a47ce664a/cover.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1957
     },
     {
         "row_id": 8049,
@@ -112593,7 +112593,7 @@
         "genre_category": "M",
         "artist": "Words Of Farewell",
         "album": "Heirs To Apathy",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6804718513,
         "album_link": "https://music.apple.com/us/album/heirs-to-apathy/6804718513",
         "album_link_ym": null,
@@ -112607,13 +112607,13 @@
         "genre_category": "M",
         "artist": "Strength",
         "album": "Schwarzes Herz",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6799892410,
         "album_link": "https://music.apple.com/us/album/schwarzes-herz/6799892410",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/70/8c/08/708c0890-f61c-4109-18a8-af3a421cc03f/21967.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1958
     },
     {
         "row_id": 8051,
@@ -112621,7 +112621,7 @@
         "genre_category": "M",
         "artist": "qasu",
         "album": "Serpent of the Invisible - EP",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6828528780,
         "album_link": "https://music.apple.com/us/album/serpent-of-the-invisible-ep/6828528780",
         "album_link_ym": null,
