@@ -268,35 +268,290 @@ function renderCard(r) {
 </div>`;
 }
 
-// ====== ПЛЕЕР ======
-function openPlayerModal(rowId) {
-  const release = releasesById.get(String(rowId));
-  if (!release) return;
+// ====== ПЛЕЕР: МОДАЛЬНОЕ ОКНО ⇄ МИНИ-СТРОКА ======
+// Iframe создаётся один раз на релиз и никогда не переносится в DOM:
+// сворачивание/разворачивание — только смена CSS-состояния дока,
+// поэтому Apple Music не перезагружается и звук не прерывается.
+// Управление воспроизведением остаётся внутри плеера Apple.
+const PlayerDock = (function () {
+  const ART_FALLBACK = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#fa233b"/><stop offset="1" stop-color="#7a0f1c"/>' +
+    '</linearGradient></defs><rect width="120" height="120" fill="url(#g)"/>' +
+    '<text x="60" y="82" font-size="58" text-anchor="middle" fill="#ffffff" font-family="Arial">&#9834;</text></svg>'
+  );
 
-  document.getElementById('playerArtist').textContent = release.artist_name || 'Unknown';
-  document.getElementById('playerAlbum').textContent = release.album_name || '';
+  const el = {};
+  let release = null, frame = null;
+  let state = 'closed';       // closed | modal | mini
+  let playState = 'idle';     // idle | playing
+  let closeTimer = 0, focusTimer = 0, cardRaf = 0;
 
-  const body = document.getElementById('playerBody');
-  if (!release.album_link) {
-    body.innerHTML = `<div class="player-modal-no-link"><div class="icon">🎵</div><p>Ссылка на Apple Music отсутствует</p></div>`;
-  } else {
-    const embedUrl = release.album_link
-      .replace('music.apple.com', 'embed.music.apple.com')
-      .replace(/[?#].*$/, '')
-      + '?app=music&itsct=music_box_player&itscg=30200&ls=1&theme=light';
-    body.innerHTML = `<iframe src="${embedUrl}" allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation" style="width:100%;height:450px;border:none;border-radius:10px;background:#e4e4e4"></iframe>`;
+  // ---------- инициализация ----------
+  function init() {
+    el.dock = document.getElementById('playerDock');
+    if (!el.dock) return;
+    el.shell       = document.getElementById('playerShell');
+    el.scrim       = document.getElementById('playerScrim');
+    el.stage       = document.getElementById('playerStage');
+    el.artist      = document.getElementById('playerArtist');
+    el.album       = document.getElementById('playerAlbum');
+    el.headArt     = document.getElementById('playerHeadArt');
+    el.when        = document.getElementById('playerWhen');
+    el.miniArt     = document.getElementById('miniArt');
+    el.miniArtist  = document.getElementById('miniArtist');
+    el.miniAlbum   = document.getElementById('miniAlbum');
+    el.miniWhen    = document.getElementById('miniWhen');
+    el.chip        = document.getElementById('miniState');
+    el.expandBtn   = document.getElementById('miniExpandBtn');
+    el.minimizeBtn = document.getElementById('playerMinimizeBtn');
+
+    el.scrim.addEventListener('click', minimize);
+    el.minimizeBtn.addEventListener('click', minimize);
+    document.getElementById('playerCloseBtn').addEventListener('click', close);
+    document.getElementById('miniCloseBtn').addEventListener('click', close);
+    document.getElementById('miniArtBtn').addEventListener('click', expand);
+    el.expandBtn.addEventListener('click', expand);
+
+    // взаимодействие с плеером Apple = звук пошёл
+    el.stage.addEventListener('pointerdown', markPlaying, true);
+    window.addEventListener('blur', function () {
+      if (frame && document.activeElement === frame) markPlaying();
+    });
+    document.addEventListener('keydown', onKeydown);
+
+    // метка «в плеере» переживает любой перерендер сетки
+    const main = document.getElementById('mainContent');
+    if (main && typeof MutationObserver === 'function') {
+      new MutationObserver(function () {
+        if (cardRaf) return;
+        cardRaf = requestAnimationFrame(function () { cardRaf = 0; syncCards(); });
+      }).observe(main, { childList: true, subtree: true });
+    }
   }
 
-  document.getElementById('playerModal').classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
+  function markPlaying() {
+    if (!frame || playState === 'playing') return;
+    playState = 'playing';
+    apply();
+  }
 
+  // ---------- данные релиза ----------
+  function coverOf(r) {
+    const c = r && r.cover_link ? String(r.cover_link) : '';
+    if (!/^https?:\/\//i.test(c)) return ART_FALLBACK;
+    return c.replace('296x296bf-60.jpg', '632x632bf-60.jpg');
+  }
+
+  function embedUrl(r) {
+    if (!r.album_link) return null;
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const u = String(r.album_link)
+      .replace('music.apple.com', 'embed.music.apple.com')
+      .replace(/[?#].*$/, '');
+    if (!/^https:\/\/embed\.music\.apple\.com\//i.test(u)) return null;
+    return u + '?app=music&itsct=music_box_player&itscg=30200&ls=1&theme=' + (dark ? 'dark' : 'light');
+  }
+
+  function pluralDays(n) {
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'день';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'дня';
+    return 'дней';
+  }
+
+  function whenInfo(r) {
+    const d = relDate(r);
+    const dateText = r.release_date_text ? String(r.release_date_text) : (d ? formatDateRu(d) : '');
+    if (!d) return { text: dateText || 'дата не указана', cls: 'out' };
+    const days = Math.round((d - TODAY) / 86400000);
+    if (days > 0) return { text: dateText + ' · через ' + days + ' ' + pluralDays(days), cls: 'soon' };
+    if (days === 0) return { text: dateText + ' · сегодня', cls: 'today' };
+    return { text: dateText + ' · уже вышел', cls: 'out' };
+  }
+
+  function setMeta(r) {
+    const artist = r.artist_name || 'Unknown', album = r.album_name || '';
+    el.artist.textContent = artist;
+    el.album.textContent = album;
+    el.miniArtist.textContent = artist;
+    el.miniAlbum.textContent = album;
+    const w = whenInfo(r);
+    [el.when, el.miniWhen].forEach(function (node) {
+      node.textContent = '📅 ' + w.text;
+      node.className = 'when-pill ' + w.cls;
+    });
+    const art = coverOf(r);
+    el.headArt.src = art; el.headArt.alt = artist;
+    el.miniArt.src = art; el.miniArt.alt = '';
+  }
+
+  function mount(r) {
+    unmount();
+    const url = embedUrl(r);
+    if (!url) {
+      renderNoLink(r);
+    } else {
+      frame = document.createElement('iframe');
+      frame.src = url;
+      frame.title = 'Apple Music: ' + (r.artist_name || '') + ' — ' + (r.album_name || '');
+      frame.setAttribute('allow', 'autoplay *; encrypted-media *; clipboard-write; fullscreen *');
+      frame.setAttribute('sandbox', 'allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-top-navigation-by-user-activation allow-presentation');
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      el.stage.replaceChildren(frame);
+    }
+    updateStatus();
+  }
+
+  function unmount() {
+    if (frame) { try { frame.src = 'about:blank'; } catch (_) {} frame = null; }
+    el.stage.replaceChildren();
+  }
+
+  function renderNoLink(r) {
+    const box = document.createElement('div'); box.className = 'player-no-link';
+    const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '🎵';
+    const p = document.createElement('p'); p.textContent = 'Ссылка на Apple Music отсутствует';
+    const small = document.createElement('small');
+    const d = relDate(r);
+    const dateText = r.release_date_text ? String(r.release_date_text) : (d ? formatDateRu(d) : '');
+    small.textContent = dateText
+      ? 'Релиз: ' + dateText + '. Ссылка появится ближе к дате выхода.'
+      : 'Ссылка появится, когда релиз будет добавлен в Apple Music.';
+    box.append(icon, p, small);
+    el.stage.replaceChildren(box);
+  }
+
+  // ---------- состояния ----------
+  function apply() {
+    el.dock.classList.toggle('state-modal', state === 'modal');
+    el.dock.classList.toggle('state-mini', state === 'mini');
+    el.dock.classList.toggle('playing', playState === 'playing');
+    document.body.classList.toggle('player-mini', state === 'mini');
+    el.shell.setAttribute('role', state === 'modal' ? 'dialog' : 'region');
+    el.shell.setAttribute('aria-modal', state === 'modal' ? 'true' : 'false');
+    el.shell.setAttribute('aria-label', state === 'modal' ? 'Плеер Apple Music' : 'Мини-плеер');
+    updateStatus();
+    syncScroll();
+    syncCards();
+  }
+
+  function setState(s) {
+    state = s;
+    apply();
+    clearTimeout(focusTimer);
+    focusTimer = setTimeout(function () {
+      const target = s === 'modal' ? el.minimizeBtn : el.expandBtn;
+      if (!target) return;
+      try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
+    }, 240);
+  }
+
+  function updateStatus() {
+    el.chip.textContent = frame ? (playState === 'playing' ? 'играет' : 'готов') : 'нет ссылки';
+  }
+
+  function syncScroll() {
+    const img = document.getElementById('imageModal');
+    const imgOpen = img && img.classList.contains('active');
+    document.body.style.overflow = (state === 'modal' || imgOpen) ? 'hidden' : '';
+  }
+
+  function syncCards() {
+    document.querySelectorAll('.release-card.is-playing').forEach(function (c) {
+      c.classList.remove('is-playing', 'is-sounding');
+    });
+    if (!release || state === 'closed') return;
+    const id = String(release.row_id);
+    const sel = '.release-card[data-row-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]';
+    document.querySelectorAll(sel).forEach(function (c) {
+      c.classList.add('is-playing');
+      if (playState === 'playing') c.classList.add('is-sounding');
+    });
+  }
+
+  // ---------- публичные действия ----------
+  function open(rowId) {
+    const r = releasesById.get(String(rowId));
+    if (!r || !el.dock) return;
+    clearTimeout(closeTimer);
+
+    // тот же релиз — просто разворачиваем обратно, звук не трогаем
+    if (release && state !== 'closed' && String(release.row_id) === String(r.row_id)) {
+      setState('modal');
+      return;
+    }
+
+    // другой релиз — старое воспроизведение останавливаем, создаём новый плеер
+    release = r;
+    playState = 'idle';
+    setMeta(r);
+    mount(r);
+    el.dock.classList.add('active');
+    el.dock.setAttribute('aria-hidden', 'false');
+    void el.dock.offsetHeight; // стартовая точка для анимации раскрытия
+    setState('modal');
+  }
+
+  function minimize() {
+    if (state !== 'modal') return;
+    setState('mini');
+  }
+
+  function expand() {
+    if (state === 'closed') return;
+    setState('modal');
+  }
+
+  function close() {
+    if (state === 'closed') return;
+    state = 'closed'; playState = 'idle';
+    el.dock.classList.remove('state-modal', 'state-mini', 'playing');
+    document.body.classList.remove('player-mini');
+    clearTimeout(focusTimer);
+    syncScroll(); syncCards();
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () {
+      el.dock.classList.remove('active');
+      el.dock.setAttribute('aria-hidden', 'true');
+      unmount();
+      release = null;
+    }, 280);
+  }
+
+  function onEscape() {
+    if (state === 'modal') minimize();
+    else if (state === 'mini') close();
+  }
+
+  function onKeydown(e) {
+    if (state === 'closed') return;
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    // когда фокус ушёл на страницу — клавиши снова принадлежат сайту
+    if (state === 'mini' && !el.dock.contains(document.activeElement)) return;
+    if (e.key === 'ArrowUp' && state === 'mini') { e.preventDefault(); expand(); }
+    else if (e.key === 'ArrowDown' && state === 'modal') { e.preventDefault(); minimize(); }
+  }
+
+  return { init: init, open: open, close: close, minimize: minimize, expand: expand, onEscape: onEscape };
+})();
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', PlayerDock.init);
+else PlayerDock.init();
+
+// глобальные обработчики, совместимые с разметкой карточек
+function openPlayerModal(rowId) { PlayerDock.open(rowId); }
 function closePlayerModal(event) {
   if (event && event.target !== event.currentTarget) return;
-  document.getElementById('playerModal').classList.remove('active');
-  document.getElementById('playerBody').innerHTML = '';
-  document.body.style.overflow = '';
+  PlayerDock.close();
 }
+function minimizePlayer(event) {
+  if (event && event.target !== event.currentTarget) return;
+  PlayerDock.minimize();
+}
+function expandPlayer() { PlayerDock.expand(); }
 
 // ====== ПРОСМОТР ОБЛОЖКИ ======
 function openImageModal(rowId, event) {
@@ -363,10 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closePlayerModal();
-      closeImageModal();
-    }
+    if (e.key === 'Escape') { closeImageModal(); PlayerDock.onEscape(); }
   });
 
   loadData();

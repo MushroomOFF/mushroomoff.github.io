@@ -91,17 +91,61 @@
 </main>
 
 <!-- Player Modal -->
-<div class="player-modal-overlay" id="playerModal" onclick="closePlayerModal(event)">
-  <div class="player-modal">
-    <div class="player-modal-header">
-      <div class="player-modal-title">
-        <div class="player-modal-artist" id="playerArtist"></div>
-        <div class="player-modal-album" id="playerAlbum"></div>
+<!-- ===== ПЛЕЕР: модальное окно ⇄ мини-строка (один iframe, без перезагрузки) ===== -->
+<div class="player-dock" id="playerDock" aria-hidden="true">
+  <div class="player-scrim" id="playerScrim" title="Свернуть в мини-плеер"></div>
+
+  <section class="player-shell" id="playerShell" role="dialog" aria-modal="true" aria-label="Плеер Apple Music">
+    <div class="player-progress" aria-hidden="true"><span></span></div>
+
+    <header class="player-head">
+      <div class="player-head-art"><img id="playerHeadArt" alt=""></div>
+      <div class="player-head-meta">
+        <div class="player-artist" id="playerArtist">—</div>
+        <div class="player-album" id="playerAlbum"></div>
       </div>
-      <button class="player-modal-close" onclick="closePlayerModal()">×</button>
+      <div class="player-head-actions">
+        <button class="pbtn" id="playerMinimizeBtn" type="button" title="Свернуть в мини-плеер (Esc)" aria-label="Свернуть">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="pbtn pbtn-close" id="playerCloseBtn" type="button" title="Закрыть плеер" aria-label="Закрыть плеер">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="player-stage" id="playerStage"><!-- iframe создаётся один раз на релиз --></div>
+
+    <div class="player-hint">
+      <span class="dot"></span>
+      Клик по затемнённой области или <kbd>Esc</kbd> — плеер свернётся вниз, музыка продолжит играть, сайт станет доступен.
     </div>
-    <div class="player-modal-body" id="playerBody"></div>
-  </div>
+
+    <div class="mini-bar" id="miniBar">
+      <button class="mini-art" id="miniArtBtn" type="button" title="Развернуть плеер" aria-label="Развернуть плеер">
+        <img id="miniArt" alt="">
+        <span class="mini-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+
+      <div class="mini-meta">
+        <div class="mini-artist" id="miniArtist">—</div>
+        <div class="mini-sub">
+          <span class="mini-chip" id="miniState">готов</span>
+          <span class="mini-album" id="miniAlbum"></span>
+        </div>
+      </div>
+
+      <div class="mini-actions">
+        <button class="pbtn pbtn-pill" id="miniExpandBtn" type="button" title="Развернуть плеер (↑)" aria-label="Развернуть плеер">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+          <span>Развернуть</span>
+        </button>
+        <button class="pbtn pbtn-close" id="miniCloseBtn" type="button" title="Закрыть плеер" aria-label="Закрыть плеер">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- Image Modal -->

@@ -654,6 +654,7 @@ main {
   .image-indicator svg { stroke: var(--text); }
 
   /* Модальное окно плеера */
+/*  
   .player-modal {
     background: var(--bg-secondary);
     box-shadow: 0 30px 80px rgba(0,0,0,0.7);
@@ -675,6 +676,7 @@ main {
     background: var(--border);
     color: var(--text);
   }
+*/
 
   /* Модальное окно логина */
   .modal {
@@ -746,4 +748,247 @@ main {
   ::-webkit-scrollbar-thumb:hover {
     background: var(--text-secondary);
   }
+}
+
+/* ============================================================
+   ПЛЕЕР: модальное окно ⇄ мини-строка внизу экрана
+   ============================================================ */
+:root{
+  --mini-h: 76px;
+  --mini-gap: 14px;
+  --player-ease: cubic-bezier(.16,1,.3,1);
+}
+
+.player-dock{ position:fixed; inset:0; z-index:1000; display:none; pointer-events:none; }
+.player-dock.active{ display:block; }
+
+/* --- затемнение: клик = свернуть --- */
+.player-scrim{
+  position:absolute; inset:0; z-index:1;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(250,35,59,.18), transparent 62%),
+    rgba(8,8,12,.62);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  opacity:0; visibility:hidden; pointer-events:none;
+  /*cursor:zoom-out;*/
+  transition: opacity .3s ease, visibility .3s;
+}
+.state-modal .player-scrim{ opacity:1; visibility:visible; pointer-events:auto; }
+
+/* --- корпус: одна и та же коробка меняет геометрию --- */
+.player-shell{
+  position:absolute; z-index:2; left:50%; top:50%;
+  width:min(1000px, calc(100% - 32px));
+  height:min(600px, calc(100% - 48px));
+  transform:translate(-50%,-50%);
+  display:flex; flex-direction:column;
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:18px; overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.4);
+  opacity:0; pointer-events:none;
+  transition:
+    top .42s var(--player-ease), width .42s var(--player-ease), height .42s var(--player-ease),
+    transform .42s var(--player-ease), border-radius .42s var(--player-ease),
+    opacity .26s ease, box-shadow .3s ease;
+}
+.state-modal .player-shell{ opacity:1; pointer-events:auto; }
+.state-mini .player-shell{
+  top:calc(100% - var(--mini-h) - var(--mini-gap));
+  width:min(1400px, calc(100% - 24px));
+  height:var(--mini-h);
+  transform:translate(-50%,0);
+  border-radius:16px; opacity:1; pointer-events:auto;
+  background:var(--card-bg);
+  background:color-mix(in srgb, var(--card-bg) 88%, transparent);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 12px 40px rgba(0,0,0,.18), 0 2px 10px rgba(0,0,0,.08);
+}
+
+/* --- шапка модалки --- */
+.player-head{
+  flex:0 0 auto; display:flex; align-items:center; gap:12px;
+  padding:12px 14px; border-bottom:1px solid var(--border);
+  transition:opacity .18s ease;
+}
+.player-head-art{ width:44px; height:44px; border-radius:10px; overflow:hidden; flex:0 0 auto; background:var(--bg-secondary); box-shadow:var(--shadow); }
+.player-head-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+.player-head-meta{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.player-artist{ font-size:1rem; font-weight:700; letter-spacing:-.01em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-album{ font-size:.84rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-head-actions{ display:flex; gap:8px; flex:0 0 auto; }
+
+/* --- сцена с iframe --- */
+.player-stage{
+  position:relative; flex:1 1 auto; min-height:0;
+  padding:14px; background:var(--bg-secondary);
+  transition:opacity .2s ease;
+}
+.player-stage iframe{ width:100%; height:100%; border:none; border-radius:12px; display:block; background:#e4e4e4; }
+.player-no-link{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; color:var(--text-secondary); }
+.player-no-link .icon{ font-size:2.2rem; }
+.player-alt-links{ display:flex; gap:8px; margin-top:4px; }
+.player-alt-links .link-btn{ padding:6px 14px; font-size:.82rem; }
+
+.player-hint{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px;
+  padding:9px 14px; font-size:.8rem; color:var(--text-secondary);
+  border-top:1px solid var(--border);
+}
+.player-hint .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex:0 0 auto; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.player-hint kbd{ font:inherit; font-size:.72rem; padding:1px 6px; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; background:var(--bg-secondary); color:var(--text); }
+
+/* свёрнуто: шапка/подсказка скрыты, iframe остаётся в рендер-дереве (2×2, opacity 0) — звук не прерывается */
+.state-mini .player-head,
+.state-mini .player-hint{ opacity:0; visibility:hidden; height:0; padding:0; border:0; overflow:hidden; }
+.state-mini .player-stage{
+  position:absolute; left:10px; bottom:10px; flex:none;
+  width:2px; height:2px; padding:0; opacity:0; overflow:hidden; pointer-events:none;
+}
+.state-mini .player-stage iframe{ border-radius:0; }
+
+/* --- бегущая линия воспроизведения --- */
+.player-progress{ position:absolute; top:0; left:0; right:0; height:2px; z-index:3; opacity:0; overflow:hidden; transition:opacity .25s ease; }
+.state-mini .player-progress{ opacity:1; background:var(--border); }
+.player-progress span{
+  display:block; height:100%; width:34%; transform:translateX(-110%);
+  background:linear-gradient(90deg, transparent, var(--accent) 35%, var(--type-o) 72%, transparent);
+}
+.player-dock.playing .player-progress span{ animation:playerSweep 2.8s linear infinite; }
+@keyframes playerSweep{ from{transform:translateX(-110%);} to{transform:translateX(320%);} }
+
+/* --- мини-строка: обложка, текст, «Развернуть» и «Закрыть» --- */
+.mini-bar{
+  position:absolute; left:0; right:0; bottom:0; height:var(--mini-h);
+  display:flex; align-items:center; gap:14px; padding:0 14px;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .22s ease, visibility .22s;
+}
+.state-mini .mini-bar{ opacity:1; visibility:visible; pointer-events:auto; }
+
+.mini-art{
+  position:relative; width:52px; height:52px; flex:0 0 auto; padding:0;
+  border-radius:11px; overflow:hidden; cursor:pointer;
+  border:1px solid var(--border); background:var(--bg-secondary); box-shadow:var(--shadow);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.mini-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+.mini-art:hover{ transform:translateY(-2px) scale(1.03); box-shadow:var(--shadow-hover); }
+.mini-art:focus-visible{ outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.player-dock.playing .mini-art{ box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent), var(--shadow); }
+
+.mini-eq{
+  position:absolute; left:0; right:0; bottom:0; height:17px; padding-bottom:3px;
+  display:flex; align-items:flex-end; justify-content:center; gap:2px;
+  background:linear-gradient(transparent, rgba(0,0,0,.62)); opacity:0; transition:opacity .25s ease;
+}
+.player-dock.playing .mini-eq{ opacity:1; }
+.mini-eq i{
+  width:2px; height:6px; border-radius:1px; background:#fff; transform-origin:50% 100%;
+  box-shadow:0 0 6px color-mix(in srgb, var(--accent) 85%, transparent);
+  animation:eqBounce .95s ease-in-out infinite; animation-play-state:paused;
+}
+.player-dock.playing .mini-eq i{ animation-play-state:running; }
+.mini-eq i:nth-child(2){ height:10px; animation-delay:.18s; }
+.mini-eq i:nth-child(3){ height:7px;  animation-delay:.36s; }
+.mini-eq i:nth-child(4){ height:12px; animation-delay:.54s; }
+@keyframes eqBounce{ 0%,100%{transform:scaleY(.35);} 50%{transform:scaleY(1);} }
+
+.mini-meta{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.mini-artist{ font-size:.98rem; font-weight:700; letter-spacing:-.01em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mini-sub{ display:flex; align-items:center; gap:7px; min-width:0; }
+.mini-album{ font-size:.82rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mini-chip{
+  flex:0 0 auto; padding:2px 7px; border-radius:999px;
+  font-size:.62rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+  background:var(--bg-secondary); color:var(--text-secondary); border:1px solid var(--border);
+}
+.player-dock.playing .mini-chip{
+  background:color-mix(in srgb, var(--type-v) 16%, transparent);
+  border-color:color-mix(in srgb, var(--type-v) 45%, transparent);
+  color:var(--type-v);
+}
+.mini-actions{ display:flex; align-items:center; gap:8px; flex:0 0 auto; padding-left:12px; border-left:1px solid var(--border); }
+
+/* --- кнопки плеера --- */
+.pbtn{
+  width:36px; height:36px; flex:0 0 auto; padding:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:50%; border:1px solid transparent; cursor:pointer;
+  background:var(--bg-secondary); color:var(--text-secondary); font-family:inherit;
+  transition:transform .16s ease, background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.pbtn svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.pbtn:hover:not(:disabled){ background:var(--border); color:var(--text); transform:translateY(-1px); }
+.pbtn:active:not(:disabled){ transform:translateY(0) scale(.94); }
+.pbtn:focus-visible{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.pbtn:disabled{ opacity:.35; cursor:not-allowed; }
+.pbtn-close:hover:not(:disabled){ background:var(--accent); color:#fff; }
+
+.pbtn-pill{
+  width:auto; padding:0 15px 0 12px; gap:8px; border-radius:999px;
+  font-size:.85rem; font-weight:600; letter-spacing:-.01em; white-space:nowrap;
+  background:color-mix(in srgb, var(--accent) 12%, var(--bg-secondary));
+  border-color:color-mix(in srgb, var(--accent) 32%, transparent);
+  color:var(--accent);
+}
+.pbtn-pill svg{ width:15px; height:15px; }
+.pbtn-pill:hover:not(:disabled){
+  background:var(--accent); color:#fff; border-color:var(--accent);
+  box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* --- сайт остаётся доступным --- */
+body.player-mini main{ padding-bottom:calc(var(--mini-h) + var(--mini-gap) + 48px); }
+body.player-mini .toast-container{ bottom:calc(var(--mini-h) + var(--mini-gap) + 16px); }
+
+/* --- метка на карточке, которая сейчас в плеере --- */
+.release-card.is-playing{ box-shadow:0 0 0 2px var(--accent), var(--shadow-hover); }
+.release-card.is-playing .cover-wrap::before{
+  content:"♪ в плеере"; position:absolute; top:8px; left:8px; z-index:2;
+  padding:3px 9px; border-radius:999px; font-size:.68rem; font-weight:700; color:#fff;
+  background:var(--accent); box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.release-card.is-sounding .cover-wrap::before{ content:"♪ играет"; }
+
+/* --- скроллбар в палитре сайта --- */
+*{ scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:var(--bg-secondary); }
+::-webkit-scrollbar-thumb{ background:var(--border); border-radius:999px; border:2px solid var(--bg-secondary); }
+::-webkit-scrollbar-thumb:hover{ background:var(--accent); }
+
+/* --- мобильные --- */
+@media (max-width:640px){
+  :root{ --mini-h:68px; --mini-gap:8px; }
+  .state-modal .player-shell{ width:calc(100% - 16px); height:calc(100% - 24px); border-radius:16px; }
+  .state-mini .player-shell{ width:calc(100% - 12px); border-radius:14px; }
+  .player-head{ padding:10px; gap:9px; }
+  .player-head-art{ width:38px; height:38px; }
+  .player-stage{ padding:8px; }
+  .player-hint{ font-size:.72rem; padding:8px 10px; }
+  .mini-bar{ gap:9px; padding:0 9px; }
+  .mini-art{ width:44px; height:44px; border-radius:9px; }
+  .mini-artist{ font-size:.88rem; }
+  .mini-album{ font-size:.74rem; }
+  .mini-actions{ gap:5px; padding-left:8px; }
+  .pbtn{ width:33px; height:33px; }
+  .pbtn svg{ width:16px; height:16px; }
+  .pbtn-pill{ width:33px; padding:0; border-radius:50%; }
+  .pbtn-pill span{ display:none; }
+}
+
+/* --- тёмная тема --- */
+@media (prefers-color-scheme: dark){
+  .player-shell{ box-shadow:0 30px 80px rgba(0,0,0,.7); }
+  .state-mini .player-shell{ box-shadow:0 12px 44px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04); }
+  .player-stage iframe{ background:#1c1c1e; }
+  .player-scrim{ background:radial-gradient(120% 90% at 50% 0%, rgba(255,69,58,.2), transparent 62%), rgba(0,0,0,.7); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .player-shell, .player-scrim, .mini-bar, .pbtn, .mini-art{ transition-duration:.01ms !important; }
+  .mini-eq i, .player-progress span{ animation:none !important; }
 }
