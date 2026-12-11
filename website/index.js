@@ -344,7 +344,7 @@ const PlayerDock = (function () {
   let release = null, frame = null;
   let state = 'closed';       // closed | modal | mini
   let playState = 'idle';     // idle | playing
-  let closeTimer = 0, focusTimer = 0, cardRaf = 0;
+  let closeTimer = 0, focusTimer = 0, cardRaf = 0, lastCard = null;
 
   // ---------- инициализация ----------
   function init() {
@@ -379,14 +379,21 @@ const PlayerDock = (function () {
 
     // метка «в плеере» переживает любой перерендер сетки
     const main = document.getElementById('mainContent');
-    if (main && typeof MutationObserver === 'function') {
-      new MutationObserver(function () {
-        if (cardRaf) return;
-        cardRaf = requestAnimationFrame(function () { cardRaf = 0; syncCards(); });
-      }).observe(main, { childList: true, subtree: true });
+    if (main) {
+      // запоминаем карточку, по которой реально кликнули: row_id в данных может повторяться
+      main.addEventListener('click', function (e) {
+        const c = e.target && e.target.closest ? e.target.closest('.release-card') : null;
+        if (c) lastCard = c;
+      }, true);
+      if (typeof MutationObserver === 'function') {
+        new MutationObserver(function () {
+          if (cardRaf) return;
+          cardRaf = requestAnimationFrame(function () { cardRaf = 0; syncCards(); });
+        }).observe(main, { childList: true, subtree: true });
+      }
     }
   }
-
+  
   function markPlaying() {
     if (!frame || playState === 'playing') return;
     playState = 'playing';
@@ -508,11 +515,15 @@ const PlayerDock = (function () {
     });
     if (!release || state === 'closed') return;
     const id = String(release.row_id);
-    const sel = '.release-card[data-row-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]';
-    document.querySelectorAll(sel).forEach(function (c) {
-      c.classList.add('is-playing');
-      if (playState === 'playing') c.classList.add('is-sounding');
-    });
+    // метка ставится ровно на одну карточку — ту, что открыла плеер
+    let card = (lastCard && lastCard.isConnected && lastCard.dataset.rowId === id) ? lastCard : null;
+    if (!card) {
+      const sel = '.release-card[data-row-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]';
+      card = document.querySelector(sel);
+    }
+    if (!card) return;
+    card.classList.add('is-playing');
+    if (playState === 'playing') card.classList.add('is-sounding');
   }
 
   // ---------- публичные действия ----------

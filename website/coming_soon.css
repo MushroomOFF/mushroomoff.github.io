@@ -772,8 +772,17 @@ main {
 body.player-mini main{ padding-bottom:calc(var(--mini-h) + var(--mini-gap) + 48px); }
 body.player-mini .toast-container{ bottom:calc(var(--mini-h) + var(--mini-gap) + 16px); }
 
-/* --- метка на карточке, которая сейчас в плеере --- */
-.release-card.is-playing{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent), var(--shadow-hover); }
+/* --- воздух для теней у крайних карточек (content-visibility:auto обрезает по границе группы) --- */
+.date-group{
+  padding-left:8px;
+  padding-right:8px;
+  margin-left:-8px;
+  margin-right:-8px;
+}
+
+/* --- метка на карточке, которая сейчас в плеере ---
+   Здесь у карточки уже есть рамка 1.5px — красим её, а не рисуем внешнее кольцо. */
+.release-card.is-playing{ border-color:var(--accent); box-shadow:var(--shadow-hover); }
 .release-card.is-playing .cover-wrap::before{
   content:"♪ в плеере"; position:absolute; top:8px; left:8px; z-index:2;
   padding:3px 9px; border-radius:999px; font-size:.68rem; font-weight:700; color:#fff;

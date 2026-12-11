@@ -944,8 +944,27 @@ main {
 body.player-mini main{ padding-bottom:calc(var(--mini-h) + var(--mini-gap) + 48px); }
 body.player-mini .toast-container{ bottom:calc(var(--mini-h) + var(--mini-gap) + 16px); }
 
-/* --- метка на карточке, которая сейчас в плеере --- */
-.release-card.is-playing{ box-shadow:0 0 0 2px var(--accent), var(--shadow-hover); }
+/* --- воздух для теней у крайних карточек ---
+   .date-group имеет content-visibility:auto → paint containment обрезает всё,
+   что выходит за границы группы. Padding компенсируем отрицательными margin:
+   сетка, заголовки дат и жанровые плашки остаются ровно на прежних местах. */
+.date-group{
+  padding-left:8px;
+  padding-right:8px;
+  margin-left:-8px;
+  margin-right:-8px;
+}
+
+/* --- метка на карточке, которая сейчас в плеере ---
+   Кольцо рисуется ВНУТРИ карточки поверх содержимого, поэтому не может быть
+   обрезано ни границей группы, ни краем экрана. */
+.release-card{ position:relative; }
+.release-card.is-playing{ box-shadow:var(--shadow-hover); }
+.release-card.is-playing::after{
+  content:""; position:absolute; inset:0; z-index:3;
+  border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 0 0 2px var(--accent);
+}
 .release-card.is-playing .cover-wrap::before{
   content:"♪ в плеере"; position:absolute; top:8px; left:8px; z-index:2;
   padding:3px 9px; border-radius:999px; font-size:.68rem; font-weight:700; color:#fff;
