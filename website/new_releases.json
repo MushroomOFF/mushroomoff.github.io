@@ -113083,7 +113083,7 @@
         "genre_category": "M",
         "artist": "Nordjevel",
         "album": "Damnous",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6809918284,
         "album_link": "https://music.apple.com/us/album/damnous/6809918284",
         "album_link_ym": null,
@@ -113097,7 +113097,7 @@
         "genre_category": "M",
         "artist": "NEMOPHILA",
         "album": "Michikarakusa - EP",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6826029292,
         "album_link": "https://music.apple.com/us/album/%E9%81%93%E5%94%90%E8%8D%89-ep/6826029292",
         "album_link_ym": null,
@@ -113111,13 +113111,13 @@
         "genre_category": "M",
         "artist": "hanabie",
         "album": "UMAMI",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6833542421,
         "album_link": "https://music.apple.com/us/album/umami/6833542421",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b3/d6/63/b3d66383-23f9-b703-e5b5-6d3204a43866/4547366867732.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1979
     },
     {
         "row_id": 8087,
@@ -113125,13 +113125,13 @@
         "genre_category": "M",
         "artist": "The Dillinger Escape Plan",
         "album": "Dissociation (10th Anniversary)",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6836999138,
         "album_link": "https://music.apple.com/us/album/dissociation-10th-anniversary/6836999138",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f5/eb/eb/f5ebeb5f-56c5-350f-011f-c2e32a05bfee/131204.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1981
     },
     {
         "row_id": 8088,
@@ -113139,7 +113139,7 @@
         "genre_category": "M",
         "artist": "NOX",
         "album": "Stases",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6827205018,
         "album_link": "https://music.apple.com/us/album/stases/6827205018",
         "album_link_ym": null,
@@ -113153,13 +113153,13 @@
         "genre_category": "M",
         "artist": "Æther Realm",
         "album": "Season of Bloodshed",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6802646386,
         "album_link": "https://music.apple.com/us/album/season-of-bloodshed/6802646386",
         "album_link_ym": "https://music.yandex.ru/album/45137777",
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0c/51/4d/0c514d85-f87d-dc5d-73b9-423a58a468e6/810221172062.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1982
     },
     {
         "row_id": 8090,
@@ -113167,7 +113167,7 @@
         "genre_category": "M",
         "artist": "RYUJIN",
         "album": "BLACK BRIDE",
-        "my_type": null,
+        "my_type": "v",
         "album_id": 6829271093,
         "album_link": "https://music.apple.com/us/album/black-bride/6829271093",
         "album_link_ym": null,
@@ -113181,7 +113181,7 @@
         "genre_category": "M",
         "artist": "Darvaza",
         "album": "Live At House Of The Holy MMXXIV - EP",
-        "my_type": null,
+        "my_type": "x",
         "album_id": 6830151494,
         "album_link": "https://music.apple.com/us/album/live-at-house-of-the-holy-mmxxiv-ep/6830151494",
         "album_link_ym": null,
@@ -113195,13 +113195,13 @@
         "genre_category": "M",
         "artist": "Gorgatron",
         "album": "Turmoil",
-        "my_type": null,
+        "my_type": "o",
         "album_id": 6815601520,
         "album_link": "https://music.apple.com/us/album/turmoil/6815601520",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9a/51/d9/9a51d931-859a-7c82-c622-411e951c76f3/22164.jpg/296x296bf.webp",
-        "tg_message_id": 0
+        "tg_message_id": 1983
     },
     {
         "row_id": 8093,
@@ -113251,7 +113251,7 @@
         "genre_category": "M",
         "artist": "Infant Annihilator",
         "album": "The Somnial Plunge into Cyclic Ebullition",
-        "my_type": null,
+        "my_type": "v",
         "album_id": 6834202765,
         "album_link": "https://music.apple.com/us/album/the-somnial-plunge-into-cyclic-ebullition/6834202765",
         "album_link_ym": "https://music.yandex.ru/album/44967955",
@@ -113559,13 +113559,13 @@
         "genre_category": "MCS",
         "artist": "Nightwish",
         "album": "The Greatest 30 Years On Earth",
-        "my_type": null,
+        "my_type": "v",
         "album_id": 6800270959,
         "album_link": "https://music.apple.com/us/album/the-greatest-30-years-on-earth/6800270959",
         "album_link_ym": null,
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f5/50/ed/f550ede6-d961-71b8-c361-73ff2cc01556/cover.jpg/296x296bf-60.jpg",
-        "tg_message_id": 0
+        "tg_message_id": 1980
     },
     {
         "row_id": 8119,

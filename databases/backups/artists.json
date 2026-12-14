@@ -243,7 +243,7 @@
         "row_id": 31,
         "artist": "Крематорий",
         "artist_id": 0,
-        "artist_genre": "Rock",
+        "artist_genre": "Folk Rock",
         "update_type": 0,
         "update_date": null
     },
@@ -283,7 +283,7 @@
         "row_id": 36,
         "artist": "Рекорд оркестр",
         "artist_id": 720831518,
-        "artist_genre": "Rock",
+        "artist_genre": "Folk Rock",
         "update_type": 1,
         "update_date": "2026-12-11 10:36:29"
     },
