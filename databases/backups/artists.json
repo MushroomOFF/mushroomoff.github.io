@@ -819,7 +819,7 @@
         "row_id": 103,
         "artist": "Asking Alexandria",
         "artist_id": 329938300,
-        "artist_genre": "Alternative Metal",
+        "artist_genre": "Alternative Rock",
         "update_type": 2,
         "update_date": "2026-12-11 10:41:59"
     },
@@ -3755,7 +3755,7 @@
         "row_id": 470,
         "artist": "Lake of Silence",
         "artist_id": 1785017394,
-        "artist_genre": "Alternative Metal",
+        "artist_genre": "Melodic Metalcore",
         "update_type": 1,
         "update_date": "2026-12-11 11:20:33"
     },
