@@ -113548,10 +113548,10 @@
         "my_type": "o",
         "album_id": 6815217293,
         "album_link": "https://music.apple.com/ru/album/wild-at-heart/6815217293",
-        "album_link_ym": null,
-        "album_link_zv": null,
+        "album_link_ym": "https://music.yandex.ru/album/44117365",
+        "album_link_zv": "https://zvuk.com/release/53091641",
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/48/fa/c7/48fac748-83d7-c2d8-9fbe-7c7b569489c0/cover.jpg/296x296bf.webp",
-        "tg_message_id": 2004
+        "tg_message_id": 2005
     },
     {
         "row_id": 8118,
