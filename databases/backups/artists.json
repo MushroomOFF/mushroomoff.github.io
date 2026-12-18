@@ -1995,7 +1995,7 @@
         "row_id": 250,
         "artist": "Demon Hunter",
         "artist_id": 17800621,
-        "artist_genre": "Alternative Metal",
+        "artist_genre": "Melodic Metalcore",
         "update_type": 2,
         "update_date": "2026-12-11 10:54:58"
     },
@@ -2011,7 +2011,7 @@
         "row_id": 252,
         "artist": "Demotional",
         "artist_id": 437778215,
-        "artist_genre": "Melodic Metalcore",
+        "artist_genre": "Alternative Metal",
         "update_type": 2,
         "update_date": "2026-12-11 10:55:09"
     },
@@ -2547,7 +2547,7 @@
         "row_id": 319,
         "artist": "Fall Out Boy",
         "artist_id": 28673423,
-        "artist_genre": "Alternative Rock",
+        "artist_genre": "Pop Rock",
         "update_type": 2,
         "update_date": "2026-12-11 11:07:50"
     },
