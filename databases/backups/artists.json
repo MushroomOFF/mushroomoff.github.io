@@ -6974,5 +6974,21 @@
         "artist_genre": "Rap Rock",
         "update_type": 2,
         "update_date": "2026-12-18 09:52:56"
+    },
+    {
+        "row_id": 878,
+        "artist": "Melissa Bonny",
+        "artist_id": 1078657085,
+        "artist_genre": "Alternative Metal",
+        "update_type": 2,
+        "update_date": "2026-12-18 11:46:10"
+    },
+    {
+        "row_id": 879,
+        "artist": "Crown Lands",
+        "artist_id": 1139703394,
+        "artist_genre": "Progressive Rock",
+        "update_type": 2,
+        "update_date": "2026-12-18 11:46:16"
     }
 ]
