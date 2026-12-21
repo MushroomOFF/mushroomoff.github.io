@@ -635,7 +635,7 @@
         "row_id": 80,
         "artist": "Andrew Lloyd Webber & Tim Rice",
         "artist_id": 0,
-        "artist_genre": "Rock",
+        "artist_genre": "Hard Rock",
         "update_type": 0,
         "update_date": null
     },
@@ -3635,7 +3635,7 @@
         "row_id": 455,
         "artist": "Kid Rock",
         "artist_id": 252399,
-        "artist_genre": "Rock",
+        "artist_genre": "Hard Rock",
         "update_type": 2,
         "update_date": "2026-12-18 09:16:21"
     },
@@ -5219,7 +5219,7 @@
         "row_id": 653,
         "artist": "Santana",
         "artist_id": 0,
-        "artist_genre": "Rock",
+        "artist_genre": "Hard Rock",
         "update_type": 0,
         "update_date": null
     },
