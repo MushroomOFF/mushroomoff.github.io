@@ -85,13 +85,16 @@ def mdv2(text):
                         result.append(f'[{escape_special(link_text)}]({escape_special(url)})')
                         i = paren_end + 1
                     continue
-        
         # Bold/italic/strike: *...*, _..._, ~...~ — экранируем контент внутри, учитываем наличие ссылки внутри
         if text[i] in '*_~':
             marker = text[i]
             end = text.find(marker, i + 1)
             if end != -1:
                 content = text[i+1:end]
+                if not content or '\n' in content:          # ПАТЧ: пустой спан (**) или маркер через перенос
+                    result.append('\\' + marker)
+                    i += 1
+                    continue
                 if content[0] != '[' and content[len(content)-1] != ')':
                     result.append(f'{marker}{escape_special(content)}{marker}')
                     i = end + 1
@@ -143,6 +146,10 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
     (wrong type of the web page content / failed to get HTTP URL content),
     изображение скачивается и отправляется файлом.
     """
+    def safe(err): 
+        return str(err).replace(token, '***')
+
+
     escaped_text = mdv2(text)
     if image:
         send_method = 'sendPhoto'
@@ -178,11 +185,11 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
         except retryable_exceptions as e:
             if attempt < max_attempts:
                 delay = min(retry_delay * (2 ** (attempt - 1)), 30)
-                print(f"⚠️ Сетевая ошибка (попытка {attempt}/{max_attempts}): {e}")
+                print(f"⚠️ Сетевая ошибка (попытка {attempt}/{max_attempts}): {safe(e)}")
                 print(f"⏳ Повтор через {delay} сек...")
                 time.sleep(delay)
                 continue
-            print(f"❌ Ошибка сети после {max_attempts} попыток: {e}")
+            print(f"❌ Ошибка сети после {max_attempts} попыток: {safe(e)}")
 
         except KeyError:
             # Telegram вернул ответ без ключа 'result'
@@ -207,7 +214,7 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
                         json_response = json.loads(response.text)
                         return json_response['result']['message_id']
                     except requests.exceptions.RequestException as e:
-                        print(f"⚠️ Не удалось отправить файл: {e}")
+                        print(f"⚠️ Не удалось отправить файл: {safe(e)}")
                     except (KeyError, TypeError, json.JSONDecodeError):
                         print(f"🔍 Ответ на отправку файлом: {response.text}")
             print("❌ Ошибка отправки сообщения")
@@ -219,22 +226,22 @@ def send_message(text, token, chat_id, image, topic, max_attempts=5, retry_delay
             break
 
         except requests.exceptions.RequestException as e:
-            error_text = f"{e!r} {e}"
+            error_text = f"{e!r} {safe(e)}"
             if attempt < max_attempts and (
                 'ConnectionResetError' in error_text or
                 'Connection reset by peer' in error_text or
                 'Connection aborted' in error_text
             ):
                 delay = min(retry_delay * (2 ** (attempt - 1)), 30)
-                print(f"⚠️ Сетевая ошибка (попытка {attempt}/{max_attempts}): {e}")
+                print(f"⚠️ Сетевая ошибка (попытка {attempt}/{max_attempts}): {safe(e)}")
                 print(f"⏳ Повтор через {delay} сек...")
                 time.sleep(delay)
                 continue
-            print(f"❌ Ошибка сети при отправке: {e}")
+            print(f"❌ Ошибка сети при отправке: {safe(e)}")
             break
 
         except json.JSONDecodeError as e:
-            print(f"❌ Ошибка парсинга JSON-ответа: {e}")
+            print(f"❌ Ошибка парсинга JSON-ответа: {safe(e)}")
             print(f"🔍 Сырой ответ: {response.text if 'response' in locals() else 'N/A'}")
             break
 
@@ -268,6 +275,9 @@ def delete_tg_message(token, chat_id, message_id):
 
     Функция не прерывает работу скрипта при ошибке.
     """
+    def safe(err): 
+        return str(err).replace(token, '***')
+
 
     # Базовая проверка обязательных параметров
     if not token or not chat_id or not message_id:
@@ -309,11 +319,11 @@ def delete_tg_message(token, chat_id, message_id):
         return False
 
     except requests.exceptions.RequestException as e:
-        print(f'⚠️ Ошибка сети при удалении сообщения {message_id}: {e}')
+        print(f'⚠️ Ошибка сети при удалении сообщения {message_id}: {safe(e)}')
         return False
 
     except Exception as e:
-        print(f'⚠️ Непредвиденная ошибка при удалении сообщения {message_id}: {e}')
+        print(f'⚠️ Непредвиденная ошибка при удалении сообщения {message_id}: {safe(e)}')
         return False
 
 
