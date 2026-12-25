@@ -1,4 +1,5 @@
-requests>=2.32.5
+beautifulsoup4>=4.13.4
 pandas>=2.3.3
 python-dotenv>=1.0.0
+requests>=2.32.5
 yandex-music>=2.2.0
