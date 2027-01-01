@@ -113874,5 +113874,61 @@
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/41/b1/d5/41b1d5a1-4f74-01ce-2c8a-a27582f5c627/4547366872552.jpg/296x296bf.webp",
         "tg_message_id": 0
+    },
+    {
+        "row_id": 8141,
+        "update_date": "2027-01-01",
+        "genre_category": "M",
+        "artist": "Dream Unending",
+        "album": "I Carry The Light Of A New Day - EP",
+        "my_type": null,
+        "album_id": 6842156436,
+        "album_link": "https://music.apple.com/us/album/i-carry-the-light-of-a-new-day-ep/6842156436",
+        "album_link_ym": "https://music.yandex.ru/album/45360333",
+        "album_link_zv": null,
+        "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/e0/ff/45e0ff9d-4da5-4dee-0476-e30a12c980ce/810079502738.jpg/296x296bf.webp",
+        "tg_message_id": 0
+    },
+    {
+        "row_id": 8142,
+        "update_date": "2027-01-01",
+        "genre_category": "M",
+        "artist": "Callejon",
+        "album": "Das Herz ist schwer",
+        "my_type": null,
+        "album_id": 6808634880,
+        "album_link": "https://music.apple.com/us/album/das-herz-ist-schwer/6808634880",
+        "album_link_ym": null,
+        "album_link_zv": null,
+        "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fb/09/39/fb0939e8-6e8e-5ea2-7bbe-ceb3787451b8/885288118735.jpg/296x296bf.webp",
+        "tg_message_id": 2029
+    },
+    {
+        "row_id": 8143,
+        "update_date": "2027-01-01",
+        "genre_category": "M",
+        "artist": "Impure",
+        "album": "Ancient Sin - EP",
+        "my_type": null,
+        "album_id": 6847012909,
+        "album_link": "https://music.apple.com/us/album/ancient-sin-ep/6847012909",
+        "album_link_ym": null,
+        "album_link_zv": null,
+        "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/48/6c/b5/486cb59b-1343-9af6-1b0a-52702f4b7bb7/artwork.jpg/296x296bf.webp",
+        "tg_message_id": 0
+    },
+    {
+        "row_id": 8144,
+        "update_date": "2027-01-01",
+        "genre_category": "MRU",
+        "artist": "Dream Unending",
+        "album": "I Carry The Light Of A New Day - EP",
+        "my_type": null,
+        "album_id": 6842996588,
+        "album_link": "https://music.apple.com/ru/album/i-carry-the-light-of-a-new-day-ep/6842996588",
+        "album_link_ym": "https://music.yandex.ru/album/45360333",
+        "album_link_zv": null,
+        "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f3/a6/b4/f3a6b451-d88e-892f-df10-31194b94ebbf/cover.jpg/296x296bf.webp",
+        "tg_message_id": 0
     }
 ]

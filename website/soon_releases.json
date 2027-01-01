@@ -28150,5 +28150,17 @@
         "release_date": "2027-03-19",
         "release_date_text": "March 19, 2027",
         "my_artist": null
+    },
+    {
+        "row_id": 2427,
+        "update_date": "2027-01-01",
+        "artist_name": "Graupel",
+        "album_name": "EXHALE",
+        "artist_link": "https://music.apple.com/us/artist/graupel/1439117675",
+        "album_link": "https://music.apple.com/us/album/exhale/6844859592",
+        "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/41/c4/2541c441-3de0-5942-6dfc-b09afd002639/Graupel_EXHALE_Artwork.jpg/296x296bf-60.jpg",
+        "release_date": "2027-01-06",
+        "release_date_text": "January 6, 2027",
+        "my_artist": null
     }
 ]
