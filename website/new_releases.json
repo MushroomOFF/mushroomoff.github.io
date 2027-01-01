@@ -113930,5 +113930,19 @@
         "album_link_zv": null,
         "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f3/a6/b4/f3a6b451-d88e-892f-df10-31194b94ebbf/cover.jpg/296x296bf.webp",
         "tg_message_id": 0
+    },
+    {
+        "row_id": 8145,
+        "update_date": "2027-01-02",
+        "genre_category": "MRU",
+        "artist": "Departure From Hell",
+        "album": "Dark Heart - EP",
+        "my_type": null,
+        "album_id": 6845470693,
+        "album_link": "https://music.apple.com/ru/album/dark-heart-ep/6845470693",
+        "album_link_ym": null,
+        "album_link_zv": null,
+        "cover_link": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/6a/7f/37/6a7f37ce-ae78-5d09-ca3b-ba8c2357b872/cover.jpg/296x296bf.webp",
+        "tg_message_id": 0
     }
 ]
